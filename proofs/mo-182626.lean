@@ -47,58 +47,18 @@ theorem col_sum (q : ℂ) (f : ℕ → ℂ) (i j : ℕ) (hj : 1 ≤ j) :
     subst hj1
     simp
 
-theorem row_sum (q : ℂ) (g : ℕ → ℂ) (i j : ℕ) (hi : 1 ≤ i) :
-    ∑ k ∈ Finset.Icc 1 (i + j + 1), T q i k * g k =
-      (-(((i - 1 : ℕ) : ℂ) * (q + ((i - 1 : ℕ) : ℂ)))) * g (i - 1) +
-        (2 * i * (q + i - 1)) * g i + (-((i : ℂ) * (q + i))) * g (i + 1) := by
-  have hT : ∀ k, T q i k * g k =
-      (if k = i then (2 * i * (q + i - 1)) * g i else 0) +
-      (if k = i - 1 then (-(((i - 1 : ℕ) : ℂ) * (q + ((i - 1 : ℕ) : ℂ)))) * g (i - 1) else 0) +
-      (if k = i + 1 then (-((i : ℂ) * (q + i))) * g (i + 1) else 0) := by
-    intro k
-    unfold T
-    by_cases h1 : i = k
-    · subst h1
-      have h2 : i ≠ i - 1 := by omega
-      have h3 : i ≠ i + 1 := by omega
-      simp [h2, h3]
-    · have h1' : k ≠ i := fun h => h1 h.symm
-      by_cases h2 : k = i + 1
-      · have h4 : k ≠ i - 1 := by omega
-        rw [if_neg h1, if_pos h2, if_neg h1', if_neg h4, if_pos h2, h2]
-        ring
-      · by_cases h3 : i = k + 1
-        · have h4 : k = i - 1 := by omega
-          have h5 : k ≠ i + 1 := by omega
-          rw [if_neg h1, if_neg h2, if_pos h3, if_neg h1', if_pos h4, if_neg h5, h4]
-          ring
-        · have h4 : k ≠ i - 1 := by omega
-          rw [if_neg h1, if_neg h2, if_neg h3, if_neg h1', if_neg h4, if_neg h2]
-          ring
-  rw [Finset.sum_congr rfl (fun k _ => hT k), Finset.sum_add_distrib, Finset.sum_add_distrib,
-    Finset.sum_ite_eq', Finset.sum_ite_eq', Finset.sum_ite_eq']
-  have m1 : i ∈ Finset.Icc 1 (i + j + 1) :=
-    Finset.mem_Icc.2 ⟨by omega, by omega⟩
-  have m3 : i + 1 ∈ Finset.Icc 1 (i + j + 1) :=
-    Finset.mem_Icc.2 ⟨by omega, by omega⟩
-  rw [if_pos m1, if_pos m3]
-  by_cases hi2 : 2 ≤ i
-  · have m2 : i - 1 ∈ Finset.Icc 1 (i + j + 1) :=
-    Finset.mem_Icc.2 ⟨by omega, by omega⟩
-    rw [if_pos m2]
-    ring
-  · have hi1 : i = 1 := by omega
-    subst hi1
-    simp
-
 end OMA.P182626
 
 open OMA.S_mo_182626 OMA.P182626 in
 theorem OMA.solution : type_of% @OMA.S_mo_182626.main := by
   intro q hq i j hi hj
   have hc := col_sum q (fun k => H q i k) i j hj
-  have hr := row_sum q (fun k => H q k j) i j hi
-  rw [hc, hr]
+  have hr : ∑ k ∈ Finset.Icc 1 (i + j + 1), T q i k * H q k j =
+      ∑ k ∈ Finset.Icc 1 (j + i + 1), H q k j * T q k i := by
+    rw [add_comm i j]
+    exact Finset.sum_congr rfl fun k _ => by
+      rw [mul_comm]; unfold T; split_ifs <;> first | rfl | omega | (subst_vars; rfl)
+  rw [hc, hr, col_sum q (fun k => H q k j) j i hi]
   obtain ⟨a, rfl⟩ : ∃ a, i = a + 1 := ⟨i - 1, by omega⟩
   obtain ⟨b, rfl⟩ : ∃ b, j = b + 1 := ⟨j - 1, by omega⟩
   simp only [H, Nat.add_sub_cancel]
