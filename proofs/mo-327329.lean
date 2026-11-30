@@ -1,21 +1,11 @@
 import OMAStatements.S_mo_327329
 import Mathlib
 
-/-!
-Answer: yes, `G(x) = (x + x^2 + 5x^4 - 3x^5) / (1 - x - x^2)^4`.
-
-Let `t_n` be the number of tilings (`t_0 = t_1 = 1`, `t_{n+2} = t_{n+1} + t_n`). Splitting off the
-leftmost tile gives `b_{n+2} = b_{n+1} + b_n + (n+2) t_{n+1} + (n+2)(n+1) t_n`. With
-`S = 1 - X - X^2`, `T = Σ t_n X^n`, `T₁ = Σ n t_n X^n`, `T₂ = Σ n^2 t_n X^n`, `B = Σ b_n X^n`:
-`S T = 1`, `S T₁ = X T + 2 X^2 T`, `S T₂ = X (2 T₁ + T) + X^2 (4 T₁ + 4 T)` and
-`S B = X (T₁ + T) + X^2 (T₂ + 3 T₁ + 2 T)`; eliminating `T, T₁, T₂` gives `S^4 B = P`.
--/
-
 open PowerSeries OMA.S_mo_327329
 
-namespace OMA.MO327329Proof
+namespace G7
 
-theorem sum_map_add_const (l : List (List ℕ)) (c : ℕ) (f : List ℕ → ℕ) :
+theorem sm (l : List (List ℕ)) (c : ℕ) (f : List ℕ → ℕ) :
     (l.map (fun x => c + f x)).sum = c * l.length + (l.map f).sum := by
   induction l with
   | nil => simp
@@ -26,14 +16,14 @@ theorem sum_map_add_const (l : List (List ℕ)) (c : ℕ) (f : List ℕ → ℕ)
 /-- The number of tilings. -/
 def t (n : ℕ) : ℕ := (tilings n).length
 
-theorem t_zero : t 0 = 1 := rfl
+theorem t0 : t 0 = 1 := rfl
 
-theorem t_one : t 1 = 1 := rfl
+theorem t1 : t 1 = 1 := rfl
 
-theorem t_succ_succ (n : ℕ) : t (n + 2) = t (n + 1) + t n := by
+theorem ts (n : ℕ) : t (n + 2) = t (n + 1) + t n := by
   simp [t, tilings]
 
-theorem weight_shift (n k : ℕ) : ∀ (l : List ℕ) (s : ℕ), weight (n + k) l (s + k) = weight n l s := by
+theorem ws (n k : ℕ) : ∀ (l : List ℕ) (s : ℕ), weight (n + k) l (s + k) = weight n l s := by
   intro l
   induction l with
   | nil => intro s; simp [weight]
@@ -43,21 +33,21 @@ theorem weight_shift (n k : ℕ) : ∀ (l : List ℕ) (s : ℕ), weight (n + k) 
     rw [show s + k + x = (s + x) + k by ring, ih (s + x), show n + k - (s + k) = n - s by omega,
       show n + k - (s + k + 1) = n - (s + 1) by omega]
 
-theorem b_zero : b 0 = 0 := rfl
+theorem b0 : b 0 = 0 := rfl
 
-theorem b_one : b 1 = 1 := rfl
+theorem b1 : b 1 = 1 := rfl
 
-theorem b_succ_succ (n : ℕ) :
+theorem bs (n : ℕ) :
     b (n + 2) = b (n + 1) + b n + (n + 2) * t (n + 1) + (n + 2) * (n + 1) * t n := by
   have h1 : ∀ l, weight (n + 2) (1 :: l) 0 = (n + 2) + weight (n + 1) l 0 := by
     intro l
     simp only [weight, if_pos rfl]
-    rw [show n + 2 = (n + 1) + 1 by ring, show (0 : ℕ) + 1 = 0 + 1 from rfl, weight_shift]
+    rw [show n + 2 = (n + 1) + 1 by ring, show (0 : ℕ) + 1 = 0 + 1 from rfl, ws]
     simp
   have h2 : ∀ l, weight (n + 2) (2 :: l) 0 = (n + 2) * (n + 1) + weight n l 0 := by
     intro l
     simp only [weight]
-    rw [if_neg (by norm_num), show (0 : ℕ) + 2 = 0 + 2 from rfl, weight_shift]
+    rw [if_neg (by norm_num), show (0 : ℕ) + 2 = 0 + 2 from rfl, ws]
     simp
   have hA : ((tilings (n + 1)).map (List.cons 1)).map (fun l => weight (n + 2) l 0) =
       (tilings (n + 1)).map (fun l => (n + 2) + weight (n + 1) l 0) := by
@@ -70,7 +60,7 @@ theorem b_succ_succ (n : ℕ) :
   have hT : tilings (n + 2) = (tilings (n + 1)).map (List.cons 1) ++ (tilings n).map (List.cons 2) :=
     rfl
   unfold b
-  rw [hT, List.map_append, List.sum_append, hA, hB, sum_map_add_const, sum_map_add_const]
+  rw [hT, List.map_append, List.sum_append, hA, hB, sm, sm]
   simp only [t]
   ring
 
@@ -96,42 +86,33 @@ theorem cS2 (F : PowerSeries ℚ) (n : ℕ) :
     coeff (n + 1 + 1) (S * F) = coeff (n + 1 + 1) F - coeff (n + 1) F - coeff n F := by
   rw [S_mul, map_sub, map_sub, coeff_succ_X_mul, coeff_succ_X_mul, coeff_succ_X_mul]
 
-theorem c2 (F : PowerSeries ℚ) (k : ℕ) : coeff k ((2 : PowerSeries ℚ) * F) = 2 * coeff k F := by
-  rw [← map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2, coeff_C_mul]
-
-theorem c3 (F : PowerSeries ℚ) (k : ℕ) : coeff k ((3 : PowerSeries ℚ) * F) = 3 * coeff k F := by
-  rw [← map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3, coeff_C_mul]
-
-theorem c4 (F : PowerSeries ℚ) (k : ℕ) : coeff k ((4 : PowerSeries ℚ) * F) = 4 * coeff k F := by
-  rw [← map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4, coeff_C_mul]
+theorem c (m : ℕ) [m.AtLeastTwo] (F : PowerSeries ℚ) k :
+    coeff k ((OfNat.ofNat m : PowerSeries ℚ) * F) = OfNat.ofNat m * coeff k F := by
+  rw [← map_ofNat (C : ℚ →+* PowerSeries ℚ), coeff_C_mul]
 
 theorem e1 : S * T = 1 := by
   ext n
   rcases n with _ | _ | n
   · rw [cS0]
-    simp [T, t_zero]
-  · show coeff (0 + 1) (S * T) = coeff (0 + 1) 1
-    rw [cS1]
-    simp [T, t_zero, t_one]
-  · show coeff (n + 1 + 1) (S * T) = coeff (n + 1 + 1) 1
-    rw [cS2, coeff_one, if_neg (by omega)]
+    simp [T, t0]
+  · rw [cS1]
+    simp [T, t0, t1]
+  · rw [cS2, coeff_one, if_neg (by omega)]
     simp only [T, coeff_mk]
-    rw [t_succ_succ]
+    rw [ts]
     push_cast
     ring
 
 theorem e2 : S * T1 = X * T + 2 * (X * (X * T)) := by
   ext n
   rcases n with _ | _ | n
-  · rw [cS0, map_add, c2, coeff_zero_X_mul, coeff_zero_X_mul]
+  · rw [cS0, map_add, c, coeff_zero_X_mul, coeff_zero_X_mul]
     simp [T1]
-  · show coeff (0 + 1) (S * T1) = coeff (0 + 1) (X * T + 2 * (X * (X * T)))
-    rw [cS1, map_add, c2, coeff_succ_X_mul, coeff_succ_X_mul, coeff_zero_X_mul]
-    simp [T1, T, t_zero, t_one]
-  · show coeff (n + 1 + 1) (S * T1) = coeff (n + 1 + 1) (X * T + 2 * (X * (X * T)))
-    rw [cS2, map_add, c2, coeff_succ_X_mul, coeff_succ_X_mul, coeff_succ_X_mul]
+  · rw [cS1, map_add, c, coeff_succ_X_mul, coeff_succ_X_mul, coeff_zero_X_mul]
+    simp [T1, T, t0, t1]
+  · rw [cS2, map_add, c, coeff_succ_X_mul, coeff_succ_X_mul, coeff_succ_X_mul]
     simp only [T1, T, coeff_mk]
-    rw [t_succ_succ]
+    rw [ts]
     push_cast
     ring
 
@@ -140,15 +121,12 @@ theorem e3 : S * T2 = X * (2 * T1 + T) + X * (X * (4 * T1 + 4 * T)) := by
   rcases n with _ | _ | n
   · rw [cS0, map_add, coeff_zero_X_mul, coeff_zero_X_mul]
     simp [T2]
-  · show coeff (0 + 1) (S * T2) = coeff (0 + 1) (X * (2 * T1 + T) + X * (X * (4 * T1 + 4 * T)))
-    rw [cS1, map_add, coeff_succ_X_mul, coeff_succ_X_mul, coeff_zero_X_mul, map_add, c2]
-    simp [T2, T1, T, t_zero, t_one]
-  · show coeff (n + 1 + 1) (S * T2) =
-      coeff (n + 1 + 1) (X * (2 * T1 + T) + X * (X * (4 * T1 + 4 * T)))
-    rw [cS2, map_add, coeff_succ_X_mul, coeff_succ_X_mul, coeff_succ_X_mul, map_add, map_add,
-      c2, c4, c4]
+  · rw [cS1, map_add, coeff_succ_X_mul, coeff_succ_X_mul, coeff_zero_X_mul, map_add, c]
+    simp [T2, T1, T, t0, t1]
+  · rw [cS2, map_add, coeff_succ_X_mul, coeff_succ_X_mul, coeff_succ_X_mul, map_add, map_add,
+      c, c, c]
     simp only [T2, T1, T, coeff_mk]
-    rw [t_succ_succ]
+    rw [ts]
     push_cast
     ring
 
@@ -156,22 +134,19 @@ theorem e4 : S * B = X * (T1 + T) + X * (X * (T2 + 3 * T1 + 2 * T)) := by
   ext n
   rcases n with _ | _ | n
   · rw [cS0, map_add, coeff_zero_X_mul, coeff_zero_X_mul]
-    simp [B, b_zero]
-  · show coeff (0 + 1) (S * B) = coeff (0 + 1) (X * (T1 + T) + X * (X * (T2 + 3 * T1 + 2 * T)))
-    rw [cS1, map_add, coeff_succ_X_mul, coeff_succ_X_mul, coeff_zero_X_mul, map_add]
-    simp [B, T1, T, b_zero, b_one, t_zero]
-  · show coeff (n + 1 + 1) (S * B) =
-      coeff (n + 1 + 1) (X * (T1 + T) + X * (X * (T2 + 3 * T1 + 2 * T)))
-    rw [cS2, map_add, coeff_succ_X_mul, coeff_succ_X_mul, coeff_succ_X_mul, map_add, map_add,
-      map_add, c3, c2]
+    simp [B, b0]
+  · rw [cS1, map_add, coeff_succ_X_mul, coeff_succ_X_mul, coeff_zero_X_mul, map_add]
+    simp [B, T1, T, b0, b1, t0]
+  · rw [cS2, map_add, coeff_succ_X_mul, coeff_succ_X_mul, coeff_succ_X_mul, map_add, map_add,
+      map_add, c, c]
     simp only [B, T2, T1, T, coeff_mk]
-    rw [b_succ_succ]
+    rw [bs]
     push_cast
     ring
 
-end OMA.MO327329Proof
+end G7
 
-open OMA.MO327329Proof in
+open G7 in
 theorem OMA.solution : type_of% @OMA.S_mo_327329.main := by
   refine ⟨Polynomial.X + Polynomial.X ^ 2 +
       (Polynomial.X ^ 4 + Polynomial.X ^ 4 + Polynomial.X ^ 4 + Polynomial.X ^ 4 + Polynomial.X ^ 4) -
