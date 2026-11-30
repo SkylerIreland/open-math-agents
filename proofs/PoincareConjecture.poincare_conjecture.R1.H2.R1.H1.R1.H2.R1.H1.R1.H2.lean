@@ -50,7 +50,7 @@ theorem cm {A B D E : TopCat.{0}} (i : A ⟶ B) (j : A ⟶ D) (l : B ⟶ E)
     Mono (pushout.desc
       (((singularChainComplexFunctor AddCommGrpCat.{0}).obj (AddCommGrpCat.of ℤ)).map l)
       (((singularChainComplexFunctor AddCommGrpCat.{0}).obj (AddCommGrpCat.of ℤ)).map r) w) := by
-  set C := (singularChainComplexFunctor AddCommGrpCat.{0}).obj (AddCommGrpCat.of ℤ) with hC
+  set C := (singularChainComplexFunctor AddCommGrpCat.{0}).obj (AddCommGrpCat.of ℤ)
   apply HomologicalComplex.mono_of_mono_f
   intro n
   let F := sigmaConst.obj (AddCommGrpCat.of ℤ)
@@ -60,10 +60,9 @@ theorem cm {A B D E : TopCat.{0}} (i : A ⟶ B) (j : A ⟶ D) (l : B ⟶ E)
   let rT := (TopCat.toSSet.map l).app m
   let bT := (TopCat.toSSet.map r).app m
   have hPT := IsPushout.of_hasPushout t lT
-  have hk : Mono (pushout.desc rT bT (hpb m).w) := by
-    have := hl m
-    exact Types.mono_of_isPushout_of_isPullback hPT (hpb m) (pushout.inl_desc _ _ _)
-      (pushout.inr_desc _ _ _) (fun x y _ _ hxy => hr m hxy)
+  have := hl m
+  have hk : Mono (pushout.desc rT bT (hpb m).w) := Types.mono_of_isPushout_of_isPullback hPT (hpb m) (pushout.inl_desc _ _ _)
+    (pushout.inr_desc _ _ _) (fun x y _ _ hxy => hr m hxy)
   have hPF := F.map_isPushout hPT
   have hPC := (HomologicalComplex.eval _ _ n).map_isPushout
     (IsPushout.of_hasPushout (C.map i) (C.map j))
@@ -81,55 +80,31 @@ theorem cm {A B D E : TopCat.{0}} (i : A ⟶ B) (j : A ⟶ D) (l : B ⟶ E)
       ((congrArg F.map (pushout.inr_desc rT bT (hpb m).w)).symm.trans (F.map_comp _ _)))
     hmk
 
+theorem mi {X : Type} [TopologicalSpace X] {S T : Set X} (f : TopCat.of S ⟶ TopCat.of T) (hf : ∀ a, (f a).1 = a.1)
+    (m : SimplexCategoryᵒᵖ) : Function.Injective ((TopCat.toSSet.map f).app m) := fun x y h => by
+  have := (TopCat.mono_iff_injective f).2 fun a b e =>
+    Subtype.ext ((hf a).symm.trans ((congrArg Subtype.val e).trans (hf b)))
+  apply ULift.ext
+  apply (cancel_mono f).1
+  exact congrArg ULift.down h
+
 theorem OMA.solution :
     OMA.R_PoincareConjecture_poincare_conjecture_R1_H2_R1_H1_R1_H2_R1_H1_R1.H2 := by
   intro X _ U V C i j l r h
-  refine cm i j l r ?_ ?_ ?_ h
-  · intro m
-    rw [Types.isPullback_iff]
-    refine ⟨?_, ?_, ?_⟩
-    · rw [← NatTrans.comp_app, ← NatTrans.comp_app, ← Functor.map_comp, ← Functor.map_comp]
-      rfl
-    · intro x y hxy
-      obtain ⟨hxy, _⟩ := hxy
-      have h1 := congrArg ULift.down hxy
-      change (x.down ≫ i) = (y.down ≫ i) at h1
-      apply ULift.ext
-      refine TopCat.ext (fun s => ?_)
-      have h2 := congrArg (fun f => (ConcreteCategory.hom f s).1) h1
-      exact Subtype.ext h2
-    · intro x y hxy
-      have h1 := congrArg ULift.down hxy
-      change (x.down ≫ l) = (y.down ≫ r) at h1
-      have hmem : ∀ s, (ConcreteCategory.hom x.down s).1 ∈ U ∩ V := fun s =>
-        ⟨(ConcreteCategory.hom x.down s).2, by
-          have h2 := congrArg (fun f => (ConcreteCategory.hom f s).1) h1
-          change (ConcreteCategory.hom x.down s).1 = (ConcreteCategory.hom y.down s).1 at h2
-          rw [h2]
-          exact (ConcreteCategory.hom y.down s).2⟩
-      refine ⟨ULift.up (TopCat.ofHom ⟨fun s => ⟨(ConcreteCategory.hom x.down s).1, hmem s⟩,
-        Continuous.subtype_mk (continuous_subtype_val.comp
-          (ConcreteCategory.hom x.down).continuous) _⟩), ?_, ?_⟩
-      · apply ULift.ext
-        refine TopCat.ext (fun s => ?_)
-        rfl
-      · apply ULift.ext
-        refine TopCat.ext (fun s => ?_)
-        have h2 := congrArg (fun f => (ConcreteCategory.hom f s).1) h1
-        exact Subtype.ext h2
-  · intro m
-    rw [mono_iff_injective]
-    intro x y hxy
-    have h1 := congrArg ULift.down hxy
-    change (x.down ≫ l) = (y.down ≫ l) at h1
-    apply ULift.ext
-    refine TopCat.ext (fun s => ?_)
-    have h2 := congrArg (fun f => (ConcreteCategory.hom f s).1) h1
-    exact Subtype.ext h2
-  · intro m x y hxy
-    have h1 := congrArg ULift.down hxy
-    change (x.down ≫ r) = (y.down ≫ r) at h1
-    apply ULift.ext
-    refine TopCat.ext (fun s => ?_)
-    have h2 := congrArg (fun f => (ConcreteCategory.hom f s).1) h1
-    exact Subtype.ext h2
+  refine cm i j l r (fun m => ?_) (fun m => (mono_iff_injective _).2 (mi l (fun _ => rfl) m))
+    (mi r fun _ => rfl) h
+  rw [Types.isPullback_iff]
+  refine ⟨?_, fun x y hxy => mi i (fun _ => rfl) m hxy.1, fun x y hxy => ?_⟩
+  · rw [← NatTrans.comp_app, ← NatTrans.comp_app, ← Functor.map_comp, ← Functor.map_comp]
+    rfl
+  have h1 := congrArg ULift.down hxy
+  change (x.down ≫ l) = (y.down ≫ r) at h1
+  have h2 s := congrArg (fun f => (ConcreteCategory.hom f s).1) h1
+  refine ⟨ULift.up (TopCat.ofHom ⟨fun s => ⟨(ConcreteCategory.hom x.down s).1,
+    (ConcreteCategory.hom x.down s).2, by
+      have e : (ConcreteCategory.hom x.down s).1 = (ConcreteCategory.hom y.down s).1 := h2 s
+      rw [e]
+      exact (ConcreteCategory.hom y.down s).2⟩,
+    Continuous.subtype_mk (continuous_subtype_val.comp
+      (ConcreteCategory.hom x.down).continuous) _⟩), ULift.ext _ _ (TopCat.ext fun s => rfl),
+    ULift.ext _ _ (TopCat.ext fun s => Subtype.ext (h2 s))⟩
