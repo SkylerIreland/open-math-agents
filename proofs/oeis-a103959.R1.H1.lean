@@ -249,166 +249,18 @@ theorem chunkTotal_spec (b : ℕ) :
       rw [ih, show 2000 * (b + 1) = 2000 * b + 2000 by omega,
         tally_spec 2000 (2000 * b)]
 
+set_option maxHeartbeats 10000000 in
 set_option maxRecDepth 1000000 in
-theorem tally0 : 300 ≤ tally (2000 * 0) 2000 := by
+theorem count_bound : 3000 ≤ Nat.count Nat.Prime 28000 := by
+  rw [show 28000 = 2000 * 14 by rfl, ← chunkTotal_spec]
   decide +kernel
 
+set_option maxHeartbeats 10000000 in
 set_option maxRecDepth 1000000 in
-theorem tally1 : 240 ≤ tally (2000 * 1) 2000 := by
-  decide +kernel
+theorem good_blocks : ∀ b < 14, allRange good (2000 * b) 2000 = true := by decide +kernel
 
-set_option maxRecDepth 1000000 in
-theorem tally2 : 230 ≤ tally (2000 * 2) 2000 := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem tally3 : 220 ≤ tally (2000 * 3) 2000 := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem tally4 : 220 ≤ tally (2000 * 4) 2000 := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem tally5 : 200 ≤ tally (2000 * 5) 2000 := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem tally6 : 210 ≤ tally (2000 * 6) 2000 := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem tally7 : 210 ≤ tally (2000 * 7) 2000 := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem tally8 : 200 ≤ tally (2000 * 8) 2000 := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem tally9 : 190 ≤ tally (2000 * 9) 2000 := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem tally10 : 200 ≤ tally (2000 * 10) 2000 := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem tally11 : 200 ≤ tally (2000 * 11) 2000 := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem tally12 : 190 ≤ tally (2000 * 12) 2000 := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem tally13 : 190 ≤ tally (2000 * 13) 2000 := by
-  decide +kernel
-
-theorem count_bound :
-    3000 ≤ Nat.count Nat.Prime 28000 := by
-  have h0 := tally0
-  have h1 := tally1
-  have h2 := tally2
-  have h3 := tally3
-  have h4 := tally4
-  have h5 := tally5
-  have h6 := tally6
-  have h7 := tally7
-  have h8 := tally8
-  have h9 := tally9
-  have h10 := tally10
-  have h11 := tally11
-  have h12 := tally12
-  have h13 := tally13
-  have h : 3000 ≤ chunkTotal 14 := by
-    simp only [chunkTotal]
-    omega
-  simpa only [chunkTotal_spec] using h
-
-set_option maxRecDepth 1000000 in
-theorem good0 : allRange good 0 2000 = true := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem good1 : allRange good 2000 2000 = true := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem good2 : allRange good 4000 2000 = true := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem good3 : allRange good 6000 2000 = true := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem good4 : allRange good 8000 2000 = true := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem good5 : allRange good 10000 2000 = true := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem good6 : allRange good 12000 2000 = true := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem good7 : allRange good 14000 2000 = true := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem good8 : allRange good 16000 2000 = true := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem good9 : allRange good 18000 2000 = true := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem good10 : allRange good 20000 2000 = true := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem good11 : allRange good 22000 2000 = true := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem good12 : allRange good 24000 2000 = true := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
-theorem good13 : allRange good 26000 2000 = true := by
-  decide +kernel
-
-theorem good_blocks :
-    ∀ b : Fin 14, allRange good (2000 * b.val) 2000 = true := by
-  intro b
-  fin_cases b
-  · exact good0
-  · exact good1
-  · exact good2
-  · exact good3
-  · exact good4
-  · exact good5
-  · exact good6
-  · exact good7
-  · exact good8
-  · exact good9
-  · exact good10
-  · exact good11
-  · exact good12
-  · exact good13
-
-theorem good_below (q : ℕ) (hq : q < 28000) :
-    good q = true := by
-  let b : Fin 14 := ⟨q / 2000, by omega⟩
-  refine allRange_sound good 2000 (2000 * b.val) (good_blocks b) q ?_ ?_
-  · dsimp [b]
-    omega
-  · dsimp [b]
-    omega
+theorem good_below (q : ℕ) (hq : q < 28000) : good q = true :=
+  allRange_sound good 2000 _ (good_blocks (q / 2000) (by omega)) q (by omega) (by omega)
 
 theorem nth_prime_bound (n : ℕ) (hn : n ≤ 3000) :
     Nat.nth Nat.Prime (n - 1) < 28000 := by
